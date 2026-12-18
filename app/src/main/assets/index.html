@@ -1,0 +1,1934 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>project-kyn-lyrcs-vidio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;700&family=Inter:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent-1: #ff5e7e;
+      --accent-2: #ffd166;
+      --accent-3: #7bed9f;
+      --accent-glow: rgba(255, 94, 126, 0.36);
+      --editor-bg-1: rgba(34, 18, 12, 0.14);
+      --editor-bg-2: rgba(16, 9, 6, 0.22);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 40%, #2d180f 0%, #140a06 60%, #090402 100%);
+      color: #f8f1e7;
+      font-family: "Inter", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Layer foto galeri halus tanpa blur & tetap enak dipandang */
+    #bg-photo-layer {
+      position: fixed;
+      inset: -10%;
+      width: 120%;
+      height: 120%;
+      z-index: 1;
+      background-size: cover;
+      background-position: center;
+      filter: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+      will-change: transform;
+    }
+
+    /* Lapisan gelap transparan lembut agar foto background jelas & nyaman dipandang */
+    #bg-photo-layer::after {
+      content: "";
+      position: inset;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 6, 4, 0.48) 0%, rgba(14, 8, 5, 0.34) 50%, rgba(8, 4, 2, 0.56) 100%);
+      pointer-events: none;
+    }
+
+    /* Layar Awal */
+    #setup-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 14px 22px;
+      gap: 10px;
+      max-width: 500px;
+      margin: 0 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    body.fullscreen-active #setup-screen {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.96);
+    }
+
+    .brand-title {
+      font-family: "Fira Code", monospace;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--accent-2);
+      text-shadow: 0 0 14px var(--accent-glow), 0 0 26px rgba(255, 209, 102, 0.3);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: #ccb3a3;
+      margin-top: 2px;
+    }
+
+    .selected-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 12px;
+      color: var(--accent-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      width: 100%;
+    }
+
+    .menu-card {
+      padding: 12px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      color: #f8f1e7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      cursor: pointer;
+      min-height: 70px;
+      transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .menu-card:active {
+      transform: scale(0.97);
+    }
+
+    .menu-card.primary {
+      grid-column: span 2;
+      background: rgba(255, 94, 126, 0.16);
+      border-color: rgba(255, 94, 126, 0.45);
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .card-sub {
+      font-size: 10.5px;
+      color: var(--accent-2);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-card {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sync-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent-2);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    #btn-mulai {
+      width: 100%;
+      padding: 15px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(90deg, var(--accent-1), #ff9f43, var(--accent-2));
+      color: #140a06;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 28px var(--accent-glow);
+      flex-shrink: 0;
+      margin-top: auto;
+    }
+
+    #btn-mulai:active {
+      transform: scale(0.98);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      background: #1b110d;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .song-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .song-card.selected {
+      background: rgba(255, 94, 126, 0.18);
+      border-color: var(--accent-1);
+    }
+
+    .song-card img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #24130c;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .theme-chip {
+      padding: 11px 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .theme-chip.active {
+      border-color: var(--accent-2);
+      background: rgba(255, 209, 102, 0.15);
+    }
+
+    /* Fullscreen 9:16 3D Editor */
+    #stage-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      overflow: hidden;
+    }
+
+    body.fullscreen-active #stage-screen {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #btn-exit {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 50;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    #fs-watermark {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      z-index: 45;
+      font-family: "Fira Code", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.45);
+      text-shadow: 0 0 10px var(--accent-glow);
+      pointer-events: none;
+    }
+
+    #camera-rig {
+      width: min(100vw, 56.25vh);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .editor-window {
+      width: 94%;
+      height: 92%;
+      border-radius: 22px;
+      background: linear-gradient(155deg, var(--editor-bg-1) 0%, var(--editor-bg-2) 100%);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.48),
+        0 0 28px var(--accent-glow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 18px;
+      font-family: "Fira Code", monospace;
+      position: relative;
+    }
+
+    .editor-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      background: rgba(0, 0, 0, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .tab-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--accent-2);
+    }
+
+    .tab-pill.inactive {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.42);
+    }
+
+    #code-lines {
+      flex: 1;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: clamp(17px, 4.9vw, 27px);
+      font-weight: 800;
+      line-height: 1.44;
+      letter-spacing: -0.01em;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 4px 10px;
+      border-radius: 8px;
+      position: relative;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.78), 0 0 1px rgba(255, 255, 255, 0.25);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+      transition: transform 0.24s ease, opacity 0.24s ease, background 0.24s ease;
+    }
+
+    .code-line.past {
+      opacity: 0.34;
+      transform: translateY(-6px);
+      transform-origin: left center;
+    }
+
+    .code-line.future {
+      opacity: 0.2;
+      transform: translateY(6px);
+      transform-origin: left center;
+    }
+
+    .code-line.active {
+      opacity: 1;
+      transform: translateX(2px);
+      transform-origin: left center;
+      background: rgba(255, 209, 102, 0.14);
+      box-shadow: inset 4px 0 0 var(--accent-2), 0 0 24px var(--accent-glow);
+      z-index: 5;
+    }
+
+    .line-num {
+      font-size: 0.58em;
+      color: #9e7e70;
+      width: 24px;
+      flex-shrink: 0;
+      padding-top: 4px;
+    }
+
+    .tok-comment { color: #a38375; font-style: italic; }
+    .tok-keyword { color: var(--accent-1); }
+    .tok-func { color: var(--accent-2); }
+    .tok-str { color: var(--accent-3); }
+    .tok-plain { color: #f8f1e7; }
+    .word-c0 { color: #ffd166; text-shadow: 0 0 10px rgba(255, 209, 102, 0.25); }
+    .word-c1 { color: #ff5e7e; text-shadow: 0 0 10px rgba(255, 94, 126, 0.25); }
+    .word-c2 { color: #7bed9f; text-shadow: 0 0 10px rgba(123, 237, 159, 0.25); }
+    .word-c3 { color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.25); }
+    .word-c4 { color: #c084fc; text-shadow: 0 0 10px rgba(192, 132, 252, 0.25); }
+    .word-c5 { color: #fb923c; text-shadow: 0 0 10px rgba(251, 146, 60, 0.25); }
+
+    /* Bentuk Laptop 3D di Kanvas & Hasil Rekaman */
+    .rec-laptop-shell {
+      position: relative;
+      border-radius: 22px;
+      background: linear-gradient(155deg, #23182e 0%, #120b1a 100%);
+      border: 2px solid var(--accent-1);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 28px var(--accent-glow);
+    }
+
+    .caret-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .caret {
+      display: inline-block;
+      width: 3px;
+      height: 1.15em;
+      margin-left: 2px;
+      background: var(--accent-2);
+      box-shadow: 0 0 14px var(--accent-2);
+      animation: blink 0.7s infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .ac-popup {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 6px);
+      background: rgba(24, 14, 10, 0.96);
+      border: 1.5px solid var(--accent-1);
+      border-radius: 8px;
+      padding: 4px 0;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.85);
+      font-size: 13px;
+      min-width: 130px;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .ac-item {
+      padding: 3px 12px;
+      color: #e6d8cc;
+    }
+
+    .ac-item.sel {
+      background: rgba(255, 209, 102, 0.2);
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    .stage-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.66) 100%);
+      z-index: 35;
+    }
+
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body>
+  <div id="bg-photo-layer"></div>
+
+  <!-- LAYAR AWAL -->
+  <section id="setup-screen">
+    <div>
+      <h1 class="brand-title">project-kyn-lyrcs-vidio</h1>
+      <p class="brand-sub">Studio Video Lirik Kode 3D • Full Audio &amp; LRCLIB</p>
+    </div>
+
+    <div class="selected-box" id="selected-info">Siap: Setelah Hujan</div>
+
+    <div class="menu-grid">
+      <button id="card-search" type="button" class="menu-card primary">
+        <span class="text-lg">🎵</span>
+        <span class="card-title">Cari Musik &amp; Lirik</span>
+        <span class="card-sub">Cari lagu + sinkron lirik LRCLIB</span>
+      </button>
+
+      <button id="card-edit" type="button" class="menu-card">
+        <span class="text-lg">✏️</span>
+        <span class="card-title">Edit Lirik</span>
+        <span class="card-sub">Ubah teks per baris</span>
+      </button>
+
+      <button id="card-theme" type="button" class="menu-card">
+        <span class="text-lg">🎨</span>
+        <span class="card-title">Ganti Tema</span>
+        <span class="card-sub" id="card-theme-label">Warm Ember</span>
+      </button>
+
+      <button id="card-bg" type="button" class="menu-card">
+        <span class="text-lg">🖼️</span>
+        <span class="card-title">Background</span>
+        <span class="card-sub" id="card-bg-label">Default</span>
+      </button>
+
+      <button id="btn-history" type="button" class="menu-card">
+        <span class="text-lg">🗂️</span>
+        <span class="card-title">Riwayat Rekaman</span>
+        <span class="card-sub" id="history-count-label">0 video</span>
+      </button>
+    </div>
+
+    <div class="sync-card">
+      <span class="text-xs font-bold">⏱️ Kalibrasi Sinkron</span>
+      <div class="flex items-center gap-1.5">
+        <button id="sync-minus" type="button" class="sync-btn">-0.5s</button>
+        <span id="sync-val" class="font-mono text-xs font-bold text-[#7bed9f] min-w-[44px] text-center">0.0s</span>
+        <button id="sync-plus" type="button" class="sync-btn">+0.5s</button>
+      </div>
+    </div>
+
+    <button id="btn-mulai" type="button">▶ MULAI FULLSCREEN</button>
+  </section>
+
+  <!-- MODAL CARI MUSIK & LIRIK -->
+  <div id="search-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-extrabold text-[#ffd166]">🎵 Cari Musik &amp; Lirik</span>
+        <button id="close-search-modal" type="button" class="w-7 h-7 rounded-full bg-white/10 text-white font-bold">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <input id="search-input" type="text" value="Setelah Hujan" placeholder="Judul lagu atau artis..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#120906] border border-white/20 text-xs text-white outline-none" />
+        <button id="search-btn" type="button" class="px-4 py-2 rounded-xl bg-[#ff5e7e] text-[#140a06] font-extrabold text-xs">Cari</button>
+      </div>
+      <div id="status-msg" class="text-[11px] text-[#ffd166]">Siap mencari lagu &amp; lirik sinkron.</div>
+      <div id="results-list" class="flex flex-col gap-2 max-h-[52vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT LIRIK -->
+  <div id="edit-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-extrabold text-[#ffd166]">✏️ Edit Lirik per Baris</span>
+        <button id="close-edit-modal" type="button" class="w-7 h-7 rounded-full bg-white/10 text-white font-bold">✕</button>
+      </div>
+      <textarea id="edit-lyrics-area" class="w-full min-h-[210px] p-3 rounded-xl bg-[#120906] border border-white/20 font-mono text-xs text-white outline-none"></textarea>
+      <button id="save-edit-btn" type="button" class="w-full py-2.5 rounded-xl bg-[#7bed9f] text-[#140a06] font-extrabold text-xs">💾 Simpan Lirik</button>
+    </div>
+  </div>
+
+  <!-- MODAL GANTI TEMA MANUAL -->
+  <div id="theme-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-extrabold text-[#ffd166]">🎨 Pilih Tema Warna</span>
+        <button id="close-theme-modal" type="button" class="w-7 h-7 rounded-full bg-white/10 text-white font-bold">✕</button>
+      </div>
+      <div id="theme-grid" class="theme-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL BACKGROUND GALERI -->
+  <div id="bg-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-extrabold text-[#ffd166]">🖼️ Background Galeri</span>
+        <button id="close-bg-modal" type="button" class="w-7 h-7 rounded-full bg-white/10 text-white font-bold">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <label class="flex-1 py-2.5 px-3 rounded-xl border border-dashed border-[#ffd166]/50 bg-white/5 text-center text-xs font-bold text-[#ffd166] cursor-pointer">
+          📂 Pilih Foto dari Galeri
+          <input id="bg-file-input" type="file" accept="image/*" hidden />
+        </label>
+        <button id="bg-reset-btn" type="button" class="px-3 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-white">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HASIL REKAMAN -->
+  <div id="video-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-extrabold text-[#ffd166]">🎬 Hasil Rekaman Video</span>
+        <button id="close-video-modal" type="button" class="w-7 h-7 rounded-full bg-white/10 text-white font-bold">✕</button>
+      </div>
+      <video id="recorded-video" controls playsinline class="w-full max-h-[50vh] rounded-xl bg-black"></video>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-download-video" type="button" class="py-2.5 rounded-xl bg-[#7bed9f] text-[#140a06] font-extrabold text-xs">⬇️ Unduh</button>
+        <button id="btn-save-video" type="button" class="py-2.5 rounded-xl bg-[#ff5e7e] text-white font-extrabold text-xs">💾 Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RIWAYAT REKAMAN -->
+  <div id="history-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-extrabold text-[#ffd166]">🗂️ Riwayat Rekaman</span>
+        <button id="close-history-modal" type="button" class="w-7 h-7 rounded-full bg-white/10 text-white font-bold">✕</button>
+      </div>
+      <div id="history-list" class="flex flex-col gap-2"></div>
+    </div>
+  </div>
+
+  <!-- LAYAR FULLSCREEN 9:16 -->
+  <section id="stage-screen">
+    <button id="btn-exit" type="button" aria-label="Keluar">✕</button>
+    <div id="camera-rig">
+      <div class="editor-window">
+        <div class="editor-tabs">
+          <span class="tab-pill" id="tab-song-name">setelahHujan.js</span>
+          <span class="tab-pill inactive">memories.bak</span>
+        </div>
+        <div id="code-lines"></div>
+      </div>
+    </div>
+    <div id="fs-watermark">project-kyn-lyrcs-vidio</div>
+    <div class="stage-vignette"></div>
+    <canvas id="stars-canvas"></canvas>
+  </section>
+
+  <audio id="audio-el" preload="auto"></audio>
+
+  <script>
+    const searchInput = document.getElementById("search-input");
+    const searchBtn = document.getElementById("search-btn");
+    const statusMsg = document.getElementById("status-msg");
+    const resultsList = document.getElementById("results-list");
+    const selectedInfo = document.getElementById("selected-info");
+    const btnMulai = document.getElementById("btn-mulai");
+    const btnExit = document.getElementById("btn-exit");
+    const cameraRig = document.getElementById("camera-rig");
+    const codeLinesEl = document.getElementById("code-lines");
+    const starsCanvas = document.getElementById("stars-canvas");
+    const starsCtx = starsCanvas.getContext("2d");
+    const audioEl = document.getElementById("audio-el");
+    const bgPhotoLayer = document.getElementById("bg-photo-layer");
+    const bgFileInput = document.getElementById("bg-file-input");
+    const bgResetBtn = document.getElementById("bg-reset-btn");
+    const tabSongName = document.getElementById("tab-song-name");
+    const btnHistory = document.getElementById("btn-history");
+    const historyCountLabel = document.getElementById("history-count-label");
+    const videoModal = document.getElementById("video-modal");
+    const closeVideoModal = document.getElementById("close-video-modal");
+    const recordedVideo = document.getElementById("recorded-video");
+    const btnDownloadVideo = document.getElementById("btn-download-video");
+    const btnSaveVideo = document.getElementById("btn-save-video");
+    const historyModal = document.getElementById("history-modal");
+    const closeHistoryModal = document.getElementById("close-history-modal");
+    const historyList = document.getElementById("history-list");
+    const stageScreen = document.getElementById("stage-screen");
+    const cardSearch = document.getElementById("card-search");
+    const cardEdit = document.getElementById("card-edit");
+    const cardTheme = document.getElementById("card-theme");
+    const cardThemeLabel = document.getElementById("card-theme-label");
+    const cardBg = document.getElementById("card-bg");
+    const cardBgLabel = document.getElementById("card-bg-label");
+    const searchModal = document.getElementById("search-modal");
+    const closeSearchModal = document.getElementById("close-search-modal");
+    const editModal = document.getElementById("edit-modal");
+    const closeEditModal = document.getElementById("close-edit-modal");
+    const editLyricsArea = document.getElementById("edit-lyrics-area");
+    const saveEditBtn = document.getElementById("save-edit-btn");
+    const themeModal = document.getElementById("theme-modal");
+    const closeThemeModal = document.getElementById("close-theme-modal");
+    const themeGrid = document.getElementById("theme-grid");
+    const bgModal = document.getElementById("bg-modal");
+    const closeBgModal = document.getElementById("close-bg-modal");
+    const syncMinus = document.getElementById("sync-minus");
+    const syncPlus = document.getElementById("sync-plus");
+    const syncVal = document.getElementById("sync-val");
+
+    const THEMES = [
+      { name: "Warm Ember", a1: "#ff5e7e", a2: "#ffd166", a3: "#7bed9f", glow: "rgba(255, 94, 126, 0.36)", b1: "rgba(38, 21, 13, 0.14)", b2: "rgba(19, 10, 6, 0.22)" },
+      { name: "Cyber Cyan", a1: "#00f5ff", a2: "#fde047", a3: "#a3ff12", glow: "rgba(0, 245, 255, 0.34)", b1: "rgba(12, 26, 38, 0.14)", b2: "rgba(6, 13, 22, 0.22)" },
+      { name: "Sakura Pink", a1: "#f472b6", a2: "#fda4af", a3: "#86efac", glow: "rgba(244, 114, 182, 0.35)", b1: "rgba(36, 14, 28, 0.14)", b2: "rgba(18, 7, 15, 0.22)" },
+      { name: "Violet Neon", a1: "#c084fc", a2: "#38bdf8", a3: "#a3e635", glow: "rgba(192, 132, 252, 0.35)", b1: "rgba(24, 14, 42, 0.14)", b2: "rgba(12, 7, 22, 0.22)" }
+    ];
+
+    let manualThemeIdx = 0;
+    let hasCustomBg = false;
+    let bgObjectUrl = "";
+    let syncOffset = 0;
+
+    function applyTheme(idx) {
+      const safeIdx = ((idx % THEMES.length) + THEMES.length) % THEMES.length;
+      manualThemeIdx = safeIdx;
+      const t = THEMES[safeIdx];
+      const r = document.documentElement.style;
+      r.setProperty("--accent-1", t.a1);
+      r.setProperty("--accent-2", t.a2);
+      r.setProperty("--accent-3", t.a3);
+      r.setProperty("--accent-glow", t.glow);
+      r.setProperty("--editor-bg-1", t.b1);
+      r.setProperty("--editor-bg-2", t.b2);
+      if (cardThemeLabel) cardThemeLabel.textContent = t.name;
+    }
+
+    function renderThemePicker() {
+      if (!themeGrid) return;
+      themeGrid.innerHTML = "";
+      THEMES.forEach((t, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `theme-chip ${idx === manualThemeIdx ? "active" : ""}`;
+        btn.innerHTML = `<span style="width:13px;height:13px;border-radius:999px;background:${t.a1};display:inline-block;flex-shrink:0;"></span><span>${t.name}</span>`;
+        btn.addEventListener("click", () => {
+          applyTheme(idx);
+          themeModal.classList.remove("open");
+        });
+        themeGrid.appendChild(btn);
+      });
+    }
+
+    function toJsFilename(title) {
+      const clean = String(title || "lagu")
+        .replace(/[^a-zA-Z0-9\s]/g, "")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 3)
+        .map((w, i) => i === 0 ? w.toLowerCase() : (w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()))
+        .join("");
+      return `${clean || "lagu"}.js`;
+    }
+
+    function toSlugFilename(title) {
+      const slug = String(title || "lagu")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      return `project-kyn-lyrcs-vidio-${slug || "lagu"}`;
+    }
+
+    let activeSongTitle = "Setelah Hujan";
+    const DEFAULT_LYRICS = [
+      { start: 0.0, end: 3.0, text: "// project-kyn-lyrcs-vidio", ac: [] },
+      { start: 3.0, end: 6.5, text: 'const lagu = "Setelah Hujan";', ac: ["lagu", "Setelah"] },
+      { start: 6.5, end: 10.0, text: "delete kenangan.lama;", ac: ["kenangan", "lama"] },
+      { start: 10.0, end: 14.0, text: 'return hati.tenang("perlahan");', ac: ["tenang", "perlahan"] }
+    ];
+    let lyrics = DEFAULT_LYRICS.map((x) => ({ ...x, ac: [...x.ac] }));
+
+    let isFullPlaying = false;
+    let currentLineIdx = 0;
+    let typedChars = 0;
+    let maxTypedCharsPerLine = [];
+    let lastRenderedLineIdx = -1;
+    let lastRenderedCharCount = -1;
+    let fallbackClock = 0;
+    let lastFrameMs = performance.now();
+    let camSmoothX = 0;
+    let camSmoothY = 0;
+
+    function ensureValidLyrics() {
+      if (!Array.isArray(lyrics) || lyrics.length === 0) {
+        lyrics = DEFAULT_LYRICS.map((x, idx) => ({
+          start: idx * 3.2,
+          end: (idx + 1) * 3.2,
+          text: x.text,
+          ac: [...x.ac]
+        }));
+      }
+      return lyrics;
+    }
+
+    function resetLyricProgress() {
+      ensureValidLyrics();
+      currentLineIdx = 0;
+      typedChars = 1;
+      maxTypedCharsPerLine = lyrics.map((_, idx) => (idx === 0 ? 1 : 0));
+      lastRenderedLineIdx = -1;
+      lastRenderedCharCount = -1;
+    }
+
+    // Rekaman
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let currentVideoBlob = null;
+    let currentVideoUrl = "";
+    let recordingHistory = [];
+    let exportTimer = null;
+    let bgImageEl = null;
+    let currentExt = "webm";
+
+    // Jalur audio Web Audio API agar suara musik bisa terdengar DAN ikut terekam ke video
+    let audioCtx = null;
+    let audioSourceNode = null;
+    let audioDestNode = null;
+
+    function setupAudioRecordingGraph() {
+      if (!audioEl || !audioEl.src) return null;
+      try {
+        if (!audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          audioCtx = new AudioCtx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        if (!audioSourceNode) {
+          audioEl.crossOrigin = "anonymous";
+          audioSourceNode = audioCtx.createMediaElementSource(audioEl);
+        }
+        if (!audioDestNode) {
+          audioDestNode = audioCtx.createMediaStreamDestination();
+          audioSourceNode.connect(audioDestNode);
+          audioSourceNode.connect(audioCtx.destination);
+        }
+        return audioDestNode.stream;
+      } catch (err) {
+        try {
+          if (typeof audioEl.captureStream === "function") {
+            return audioEl.captureStream();
+          }
+          if (typeof audioEl.mozCaptureStream === "function") {
+            return audioEl.mozCaptureStream();
+          }
+        } catch (e2) {}
+        return null;
+      }
+    }
+
+    const exportCanvas = document.createElement("canvas");
+    exportCanvas.width = 720;
+    exportCanvas.height = 1280;
+    const exportCtx = exportCanvas.getContext("2d");
+
+    function updateHistoryButton() {
+      if (historyCountLabel) {
+        historyCountLabel.textContent = `${recordingHistory.length} video`;
+      }
+    }
+
+    function drawExportFrame() {
+      if (!exportCtx) return;
+      const w = exportCanvas.width;
+      const h = exportCanvas.height;
+      const th = THEMES[manualThemeIdx] || THEMES[0];
+      const wordColors = ["#ffd166", "#ff5e7e", "#7bed9f", "#38bdf8", "#c084fc", "#fb923c"];
+      const tSec = performance.now() * 0.001;
+      const curLn = lyrics[currentLineIdx];
+      const charRatio = curLn && curLn.text.length > 0
+        ? Math.max(0, Math.min(1, typedChars / curLn.text.length))
+        : 0;
+      const lineSpan = curLn ? Math.max(0.4, curLn.end - curLn.start) : 3.0;
+      const lineProgress = curLn
+        ? Math.max(0, Math.min(1, (Math.max(0, fallbackClock - syncOffset) - curLn.start) / lineSpan))
+        : 0;
+
+      const bgGrad = exportCtx.createRadialGradient(w * 0.5, h * 0.4, 40, w * 0.5, h * 0.5, h * 0.72);
+      bgGrad.addColorStop(0, "#2d180f");
+      bgGrad.addColorStop(0.6, "#140a06");
+      bgGrad.addColorStop(1, "#090402");
+      exportCtx.fillStyle = bgGrad;
+      exportCtx.fillRect(0, 0, w, h);
+
+      if (hasCustomBg && bgImageEl && bgImageEl.complete && bgImageEl.naturalWidth > 0) {
+        exportCtx.save();
+        exportCtx.globalAlpha = 0.52;
+        const bgShiftX = -(camSmoothX * 0.25) + Math.sin(tSec * 0.65) * 12;
+        const bgShiftY = -(camSmoothY * 0.25) + Math.cos(tSec * 0.55) * 10;
+        const drawW = w * 1.06;
+        const drawH = h * 1.06;
+        exportCtx.drawImage(
+          bgImageEl,
+          (w - drawW) * 0.5 + bgShiftX,
+          (h - drawH) * 0.5 + bgShiftY,
+          drawW,
+          drawH
+        );
+        exportCtx.restore();
+      }
+
+      if (starsCanvas) {
+        exportCtx.drawImage(starsCanvas, 0, 0, w, h);
+      }
+
+      const padX = 36;
+      const lidTop = 64;
+      const lidW = w - padX * 2;
+      const lidH = h - 150;
+
+      // Gerak 3D melayang-layang + zoom in halus pada kartu kotak
+      const float3DX = camSmoothX * 0.65 + Math.sin(tSec * 1.15) * 14;
+      const float3DY = camSmoothY * 0.65 + Math.cos(tSec * 0.95) * 12;
+      const cardZoom = 1.12;
+      const skewY = (charRatio - 0.5) * 0.08 + Math.sin(tSec * 1.05) * 0.025;
+      const skewX = -(lineProgress - 0.5) * 0.04 + Math.cos(tSec * 0.9) * 0.018;
+
+      exportCtx.save();
+      exportCtx.translate(w * 0.5 + float3DX, h * 0.5 + float3DY);
+      exportCtx.scale(cardZoom, cardZoom);
+      exportCtx.transform(1, skewX, skewY, 1, 0, 0);
+      exportCtx.translate(-w * 0.5, -h * 0.5);
+
+      exportCtx.fillStyle = hasCustomBg ? "rgba(18, 12, 24, 0.42)" : "rgba(18, 12, 24, 0.72)";
+      exportCtx.strokeStyle = th.a1;
+      exportCtx.lineWidth = 3;
+      exportCtx.beginPath();
+      exportCtx.roundRect(padX, lidTop, lidW, lidH, 24);
+      exportCtx.fill();
+      exportCtx.stroke();
+
+      exportCtx.fillStyle = "rgba(0, 0, 0, 0.24)";
+      exportCtx.fillRect(padX + 2, lidTop + 2, lidW - 4, 42);
+      exportCtx.fillStyle = "#ff5f56";
+      exportCtx.beginPath();
+      exportCtx.arc(padX + 22, lidTop + 23, 5, 0, Math.PI * 2);
+      exportCtx.fill();
+      exportCtx.fillStyle = "#ffbd2e";
+      exportCtx.beginPath();
+      exportCtx.arc(padX + 38, lidTop + 23, 5, 0, Math.PI * 2);
+      exportCtx.fill();
+      exportCtx.fillStyle = "#27c93f";
+      exportCtx.beginPath();
+      exportCtx.arc(padX + 54, lidTop + 23, 5, 0, Math.PI * 2);
+      exportCtx.fill();
+
+      exportCtx.font = "700 17px 'Fira Code', monospace";
+      exportCtx.fillStyle = th.a2;
+      exportCtx.fillText(tabSongName ? tabSongName.textContent : "lagu.js", padX + 74, lidTop + 28);
+
+      const start = Math.max(0, currentLineIdx - 2);
+      const end = Math.min(lyrics.length, currentLineIdx + 3);
+      let y = lidTop + 115;
+      const maxTextW = lidW - 76;
+
+      for (let i = start; i < end; i++) {
+        const ln = lyrics[i];
+        const isPast = i < currentLineIdx;
+        const isCur = i === currentLineIdx;
+        const lockedChars = isPast
+          ? ln.text.length
+          : (isCur ? Math.max(1, Math.min(ln.text.length, Math.max(maxTypedCharsPerLine[i] || 0, Math.ceil(typedChars)))) : ln.text.length);
+        const shown = isCur ? ln.text.slice(0, lockedChars) : ln.text;
+
+        const fontPx = isCur ? 25 : 21;
+        exportCtx.font = `800 ${fontPx}px 'Fira Code', monospace`;
+
+        const wrappedLines = [];
+        const rawWords = shown.split(/(\s+)/);
+        let curLine = "";
+        for (const seg of rawWords) {
+          const testLine = curLine + seg;
+          if (exportCtx.measureText(testLine).width > maxTextW && curLine.trim().length > 0) {
+            wrappedLines.push(curLine);
+            curLine = seg.trimStart();
+          } else {
+            curLine = testLine;
+          }
+        }
+        if (curLine.length > 0) wrappedLines.push(curLine);
+        if (wrappedLines.length === 0) wrappedLines.push("");
+
+        const blockH = wrappedLines.length * (fontPx + 8) + 10;
+        exportCtx.globalAlpha = isCur ? 1 : (isPast ? 0.34 : 0.22);
+
+        if (isCur) {
+          exportCtx.fillStyle = "rgba(255, 209, 102, 0.14)";
+          exportCtx.fillRect(padX + 16, y - fontPx, lidW - 32, blockH);
+          exportCtx.fillStyle = th.a2;
+          exportCtx.fillRect(padX + 16, y - fontPx, 5, blockH);
+        }
+
+        wrappedLines.forEach((wLine, wIdx) => {
+          const lineY = y + wIdx * (fontPx + 8);
+          let cursorX = padX + 30;
+          if (wIdx === 0) {
+            exportCtx.fillStyle = "#b59688";
+            exportCtx.fillText(`${String(i + 1).padStart(2, "0")} `, cursorX, lineY);
+            cursorX += exportCtx.measureText(`${String(i + 1).padStart(2, "0")} `).width;
+          } else {
+            cursorX += exportCtx.measureText("    ").width;
+          }
+
+          exportCtx.save();
+          exportCtx.shadowColor = "rgba(0, 0, 0, 0.85)";
+          exportCtx.shadowBlur = 6;
+          exportCtx.shadowOffsetY = 2;
+
+          if (ln.text.trim().startsWith("//")) {
+            exportCtx.fillStyle = "#b8998b";
+            exportCtx.fillText(wLine, cursorX, lineY);
+          } else {
+            const tokens = wLine.split(/(\s+)/).filter(Boolean);
+            let cIdx = 0;
+            for (const tok of tokens) {
+              if (/^\s+$/.test(tok)) {
+                cursorX += exportCtx.measureText(tok).width;
+              } else {
+                exportCtx.fillStyle = wordColors[cIdx++ % wordColors.length];
+                exportCtx.fillText(tok, cursorX, lineY);
+                cursorX += exportCtx.measureText(tok).width;
+              }
+            }
+          }
+          exportCtx.restore();
+        });
+
+        y += blockH + 14;
+      }
+
+      exportCtx.globalAlpha = 1;
+      exportCtx.restore();
+
+      exportCtx.save();
+      exportCtx.font = "700 18px 'Fira Code', monospace";
+      exportCtx.fillStyle = "rgba(255, 255, 255, 0.5)";
+      exportCtx.textAlign = "right";
+      exportCtx.fillText("project-kyn-lyrcs-vidio", w - 36, h - 42);
+      exportCtx.restore();
+    }
+
+    async function simpanRekaman(blob, judul) {
+      if (!blob) return;
+      const nama = `project-kyn-lyrcs-vidio-${judul}.webm`;
+      const file = new File([blob], nama, { type: blob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: nama });
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = nama;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      }
+    }
+
+    function renderHistoryList() {
+      if (!historyList) return;
+      if (recordingHistory.length === 0) {
+        historyList.innerHTML = `<div class="text-xs text-[#ccb3a3] text-center py-4">Belum ada riwayat rekaman.</div>`;
+        return;
+      }
+      historyList.innerHTML = "";
+      recordingHistory.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-3 rounded-2xl bg-white/5 border border-white/10 flex flex-col gap-2";
+        card.innerHTML = `
+          <div>
+            <div class="text-xs font-bold text-white truncate">${esc(item.title)}</div>
+            <div class="text-[11px] text-[#ccb3a3] mt-0.5">${esc(item.date)}</div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-act="play" class="py-1.5 rounded-lg bg-white/10 text-white text-xs font-bold">▶ Putar</button>
+            <button type="button" data-act="dl" class="py-1.5 rounded-lg bg-white/10 text-white text-xs font-bold">⬇️ Unduh</button>
+            <button type="button" data-act="del" class="py-1.5 rounded-lg bg-white/10 text-[#ff5e7e] text-xs font-bold">🗑 Hapus</button>
+          </div>
+        `;
+        card.querySelector('[data-act="play"]').addEventListener("click", () => {
+          historyModal.classList.remove("open");
+          currentVideoBlob = item.blob;
+          currentVideoUrl = item.url;
+          recordedVideo.src = item.url;
+          videoModal.classList.add("open");
+        });
+        card.querySelector('[data-act="dl"]').addEventListener("click", () => {
+          simpanRekaman(item.blob, item.title);
+        });
+        card.querySelector('[data-act="del"]').addEventListener("click", () => {
+          URL.revokeObjectURL(item.url);
+          recordingHistory.splice(idx, 1);
+          updateHistoryButton();
+          renderHistoryList();
+        });
+        historyList.appendChild(card);
+      });
+    }
+
+    function startRecording() {
+      if (isRecording || typeof MediaRecorder === "undefined" || !exportCanvas.captureStream) return;
+      try {
+        drawExportFrame();
+        const stream = exportCanvas.captureStream(30);
+        const audioStream = setupAudioRecordingGraph();
+        if (audioStream) {
+          audioStream.getAudioTracks().forEach((t) => {
+            if (t.readyState === "live") stream.addTrack(t);
+          });
+        }
+        const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"]
+          .find((m) => MediaRecorder.isTypeSupported(m)) || "";
+        currentExt = mime.includes("mp4") ? "mp4" : "webm";
+        recordedChunks = [];
+        mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+        };
+        mediaRecorder.onstop = () => {
+          if (exportTimer) {
+            clearInterval(exportTimer);
+            exportTimer = null;
+          }
+          if (recordedChunks.length === 0) return;
+          const finalMime = mediaRecorder.mimeType || mime || (currentExt === "mp4" ? "video/mp4" : "video/webm");
+          currentExt = finalMime.includes("mp4") ? "mp4" : "webm";
+          currentVideoBlob = new Blob(recordedChunks, { type: finalMime });
+          if (currentVideoUrl) {
+            try { URL.revokeObjectURL(currentVideoUrl); } catch (e) {}
+          }
+          currentVideoUrl = URL.createObjectURL(currentVideoBlob);
+          const nowStr = new Date().toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+          recordingHistory.unshift({
+            title: activeSongTitle,
+            date: nowStr,
+            ext: currentExt,
+            blob: currentVideoBlob,
+            url: currentVideoUrl
+          });
+          updateHistoryButton();
+          recordedVideo.src = currentVideoUrl;
+          videoModal.classList.add("open");
+        };
+        isRecording = true;
+        exportTimer = setInterval(drawExportFrame, 33);
+        mediaRecorder.start(250);
+      } catch (err) {
+        isRecording = false;
+      }
+    }
+
+    function stopRecording() {
+      if (!isRecording) return;
+      isRecording = false;
+      if (exportTimer) {
+        clearInterval(exportTimer);
+        exportTimer = null;
+      }
+      try {
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          if (typeof mediaRecorder.requestData === "function" && mediaRecorder.state === "recording") {
+            mediaRecorder.requestData();
+          }
+          mediaRecorder.stop();
+        }
+      } catch (e) {}
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function highlightCode(str) {
+      const s = String(str || "");
+      if (s.trim().startsWith("//")) return `<span class="tok-comment">${esc(s)}</span>`;
+      const kw = new Set(["const", "let", "var", "if", "return", "delete", "function"]);
+      const wordPalette = ["word-c0", "word-c1", "word-c2", "word-c3", "word-c4", "word-c5"];
+      const parts = s.split(/(\s+|"[^"]*"|'[^']*'|[(){}\[\];,.=]+|\b[a-zA-Z_]\w*\b)/g).filter(Boolean);
+      let wordIdx = 0;
+
+      return parts.map((p, i) => {
+        if (/^\s+$/.test(p)) return esc(p);
+        if (/^["']/.test(p)) {
+          const cls = wordPalette[wordIdx++ % wordPalette.length];
+          return `<span class="tok-str ${cls}">${esc(p)}</span>`;
+        }
+        if (kw.has(p)) {
+          const cls = wordPalette[wordIdx++ % wordPalette.length];
+          return `<span class="tok-keyword ${cls}">${esc(p)}</span>`;
+        }
+        const next = parts[i + 1] || "";
+        if (/^[a-zA-Z_]\w*$/.test(p) && next.trim().startsWith("(")) {
+          const cls = wordPalette[wordIdx++ % wordPalette.length];
+          return `<span class="tok-func ${cls}">${esc(p)}</span>`;
+        }
+        if (/^[a-zA-Z_]\w*$/.test(p)) {
+          const cls = wordPalette[wordIdx++ % wordPalette.length];
+          return `<span class="${cls}">${esc(p)}</span>`;
+        }
+        return `<span class="tok-plain">${esc(p)}</span>`;
+      }).join("");
+    }
+
+    function buildAcWords(text) {
+      return String(text || "")
+        .replace(/[^a-zA-Z0-9\s]/g, "")
+        .split(/\s+/)
+        .filter((w) => w.length >= 4)
+        .slice(0, 3);
+    }
+
+    function parseSyncedLrc(lrcText) {
+      const lines = String(lrcText || "").split(/\r?\n/);
+      const parsed = [];
+      for (const line of lines) {
+        const m = line.match(/^\[(\d{1,3}):(\d{2}(?:\.\d{1,3})?)\]\s*(.+)$/);
+        if (m) {
+          const start = parseInt(m[1], 10) * 60 + parseFloat(m[2]);
+          const text = m[3].trim();
+          if (text) parsed.push({ start, text });
+        }
+      }
+      return parsed.map((ln, idx) => {
+        const nextStart = idx < parsed.length - 1
+          ? Math.max(ln.start + 0.5, parsed[idx + 1].start)
+          : ln.start + 3.4;
+        const gap = Math.max(0.4, nextStart - ln.start);
+        const vocalEnd = ln.start + Math.min(gap - 0.08, Math.max(0.45, gap * 0.92));
+        return {
+          start: ln.start,
+          end: Math.max(ln.start + 0.45, vocalEnd),
+          nextStart,
+          text: ln.text,
+          ac: buildAcWords(ln.text)
+        };
+      });
+    }
+
+    function parsePlainLyricsToRows(plainText, title, artist) {
+      const lines = String(plainText || "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .slice(0, 28);
+      if (lines.length === 0) return [];
+      const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 10 ? audioEl.duration : lines.length * 3.1;
+      const step = Math.max(2.0, dur / lines.length);
+      return [
+        { start: 0, end: Math.min(2.2, step * 0.65), nextStart: Math.min(2.4, step * 0.75), text: `// ${title} — ${artist}`, ac: buildAcWords(title) },
+        ...lines.map((txt, idx) => {
+          const start = Number((idx * step).toFixed(2));
+          const nextStart = Number(((idx + 1) * step).toFixed(2));
+          const end = Number((start + Math.max(0.5, (nextStart - start) * 0.92)).toFixed(2));
+          return {
+            start,
+            end,
+            nextStart,
+            text: txt,
+            ac: buildAcWords(txt)
+          };
+        })
+      ];
+    }
+
+    function buildAutoLyricsFallback(title, artist) {
+      const cleanTitle = String(title || "Lagu").replace(/"/g, '\\"');
+      const cleanArtist = String(artist || "Artist").replace(/"/g, '\\"');
+      const words = cleanTitle.split(/\s+/).filter(Boolean);
+      const w1 = words[0] || "melodi";
+      const w2 = words[1] || "rasa";
+      const rows = [
+        `// ${cleanTitle} — ${cleanArtist}`,
+        `const lagu = "${cleanTitle}";`,
+        `let penyanyi = "${cleanArtist}";`,
+        `if (irama.${w1.replace(/[^a-zA-Z0-9_]/g, "") || "beat"}.mengalir()) {`,
+        `  simpan.kenangan("${w2}");`,
+        `  nyalakan.suasana(hati);`,
+        `}`,
+        `return putar.penuh("${cleanTitle}");`
+      ];
+      return rows.map((txt, idx) => {
+        const start = Number((idx * 2.9).toFixed(2));
+        const nextStart = Number(((idx + 1) * 2.9).toFixed(2));
+        return {
+          start,
+          end: Number((start + 2.65).toFixed(2)),
+          nextStart,
+          text: txt,
+          ac: buildAcWords(txt)
+        };
+      });
+    }
+
+    function parsePlainLyricsToRows(plainText, title, artist) {
+      const lines = String(plainText || "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .slice(0, 28);
+      if (lines.length === 0) return [];
+      const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 10 ? audioEl.duration : lines.length * 3.4;
+      const step = Math.max(2.2, dur / lines.length);
+      return [
+        { start: 0, end: Math.min(2.5, step * 0.7), text: `// ${title} — ${artist}`, ac: buildAcWords(title) },
+        ...lines.map((txt, idx) => {
+          const start = Number((idx * step).toFixed(2));
+          const end = Number(((idx + 1) * step).toFixed(2));
+          return {
+            start,
+            end,
+            text: txt,
+            ac: buildAcWords(txt)
+          };
+        })
+      ];
+    }
+
+    function buildAutoLyricsFallback(title, artist) {
+      const cleanTitle = String(title || "Lagu").replace(/"/g, '\\"');
+      const cleanArtist = String(artist || "Artist").replace(/"/g, '\\"');
+      const words = cleanTitle.split(/\s+/).filter(Boolean);
+      const w1 = words[0] || "melodi";
+      const w2 = words[1] || "rasa";
+      const rows = [
+        `// ${cleanTitle} — ${cleanArtist}`,
+        `const lagu = "${cleanTitle}";`,
+        `let penyanyi = "${cleanArtist}";`,
+        `if (irama.${w1.replace(/[^a-zA-Z0-9_]/g, "") || "beat"}.mengalir()) {`,
+        `  simpan.kenangan("${w2}");`,
+        `  nyalakan.suasana(hati);`,
+        `}`,
+        `return putar.penuh("${cleanTitle}");`
+      ];
+      return rows.map((txt, idx) => ({
+        start: idx * 3.2,
+        end: (idx + 1) * 3.2,
+        text: txt,
+        ac: buildAcWords(txt)
+      }));
+    }
+
+    async function fetchLyricsMultiSource(title, artist) {
+      const cleanTitle = String(title || "").trim();
+      const cleanArtist = String(artist || "").trim();
+      const queries = [
+        `${cleanTitle} ${cleanArtist}`.trim(),
+        cleanTitle,
+        `${cleanTitle} ${cleanArtist.split(",")[0] || ""}`.trim()
+      ].filter((q, i, arr) => q && arr.indexOf(q) === i);
+
+      // Sumber 1: LRCLIB /api/get exact match
+      if (cleanTitle && cleanArtist) {
+        try {
+          const getUrl = `https://lrclib.net/api/get?track_name=${encodeURIComponent(cleanTitle)}&artist_name=${encodeURIComponent(cleanArtist)}`;
+          const getRes = await fetch(getUrl);
+          if (getRes.ok) {
+            const item = await getRes.json();
+            if (item && item.syncedLyrics) {
+              const parsed = parseSyncedLrc(item.syncedLyrics);
+              if (parsed.length > 0) return { rows: parsed, source: "LRCLIB Exact Sync" };
+            }
+            if (item && item.plainLyrics) {
+              const plainRows = parsePlainLyricsToRows(item.plainLyrics, cleanTitle, cleanArtist);
+              if (plainRows.length > 0) return { rows: plainRows, source: "LRCLIB Plain" };
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Sumber 2: LRCLIB /api/search multi-query
+      for (const q of queries) {
+        try {
+          const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`);
+          if (!res.ok) continue;
+          const list = await res.json();
+          if (Array.isArray(list) && list.length > 0) {
+            const syncedHit = list.find((item) => item && item.syncedLyrics);
+            if (syncedHit) {
+              const parsed = parseSyncedLrc(syncedHit.syncedLyrics);
+              if (parsed.length > 0) return { rows: parsed, source: "LRCLIB Search Sync" };
+            }
+            const plainHit = list.find((item) => item && item.plainLyrics);
+            if (plainHit) {
+              const plainRows = parsePlainLyricsToRows(plainHit.plainLyrics, cleanTitle, cleanArtist);
+              if (plainRows.length > 0) return { rows: plainRows, source: "LRCLIB Search Plain" };
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Sumber 3: Lirik otomatis dari judul & artis
+      return {
+        rows: buildAutoLyricsFallback(cleanTitle, cleanArtist),
+        source: "Lirik Otomatis"
+      };
+    }
+
+    function pickBestStreamUrl(song) {
+      if (!song || typeof song !== "object") return "";
+      if (Array.isArray(song.downloadUrl) && song.downloadUrl.length > 0) {
+        for (let i = song.downloadUrl.length - 1; i >= 0; i--) {
+          const entry = song.downloadUrl[i];
+          const link = typeof entry === "string" ? entry : (entry && (entry.url || entry.link || entry.download_url));
+          if (typeof link === "string" && link.startsWith("http")) return link;
+        }
+      }
+      if (song.more_info && typeof song.more_info.vlink === "string" && song.more_info.vlink.startsWith("http")) {
+        return song.more_info.vlink;
+      }
+      if (typeof song.media_preview_url === "string" && song.media_preview_url.startsWith("http")) return song.media_preview_url;
+      if (typeof song.url === "string" && /\.(mp3|m4a|aac|mp4|ogg|wav)(\?|$)/i.test(song.url)) return song.url;
+      return "";
+    }
+
+    const MUSIC_ENDPOINTS = [
+      "https://jiosaavn-api-privatecvc2.vercel.app/search/songs",
+      "https://saavn.dev/api/search/songs"
+    ];
+
+    async function searchSongs(query) {
+      const q = (query || "").trim();
+      if (!q) {
+        statusMsg.textContent = "Ketik judul lagu dulu.";
+        return;
+      }
+
+      statusMsg.textContent = `Mencari "${q}"...`;
+      resultsList.innerHTML = "";
+
+      try {
+        let items = [];
+        for (const ep of MUSIC_ENDPOINTS) {
+          try {
+            const epRes = await fetch(`${ep}?query=${encodeURIComponent(q)}&limit=10`);
+            if (!epRes.ok) continue;
+            const epData = await epRes.json();
+            const raw = (epData && epData.data && Array.isArray(epData.data.results))
+              ? epData.data.results
+              : (Array.isArray(epData.results) ? epData.results : []);
+            const mapped = raw.map((r) => ({
+              title: r.name || r.song || r.title || q,
+              artist: r.primaryArtists
+                || r.primary_artists
+                || r.singers
+                || (r.artists && r.artists.primary && r.artists.primary[0] && r.artists.primary[0].name)
+                || "Artist",
+              cover: (Array.isArray(r.image) && r.image.length ? (r.image[r.image.length - 1].url || r.image[r.image.length - 1].link) : "") || "",
+              streamUrl: pickBestStreamUrl(r),
+              isFull: true
+            })).filter((s) => s.streamUrl);
+            if (mapped.length > 0) {
+              items = mapped;
+              break;
+            }
+          } catch (e) {}
+        }
+
+        if (items.length === 0) {
+          const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=10`);
+          if (!res.ok) throw new Error("Server lagu tidak merespons.");
+          const data = await res.json();
+          items = (data.results || []).filter((r) => r.previewUrl).map((r) => ({
+            title: r.trackName,
+            artist: r.artistName,
+            cover: r.artworkUrl100 || "",
+            streamUrl: r.previewUrl,
+            isFull: false
+          }));
+        }
+
+        if (items.length === 0) {
+          statusMsg.textContent = "Lagu tidak ditemukan. Coba kata kunci lain.";
+          return;
+        }
+
+        statusMsg.textContent = `Ditemukan ${items.length} lagu. Klik salah satu untuk memutar & sinkron lirik.`;
+
+        items.forEach((song) => {
+          const card = document.createElement("div");
+          card.className = "song-card";
+          card.innerHTML = `
+            <img src="${esc(song.cover)}" alt="${esc(song.title)}" />
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-bold text-white truncate">${esc(song.title)}</div>
+              <div class="text-[11px] text-[#d6c3b6] truncate mt-0.5">${esc(song.artist)} • ${song.isFull ? "Full Audio" : "Preview"}</div>
+            </div>
+            <span class="text-xs font-extrabold text-[#ffd166]">▶</span>
+          `;
+          card.addEventListener("click", () => {
+            document.querySelectorAll(".song-card").forEach((c) => c.classList.remove("selected"));
+            card.classList.add("selected");
+            selectSong(song);
+          });
+          resultsList.appendChild(card);
+        });
+      } catch (err) {
+        statusMsg.textContent = `Error: ${err.message}`;
+      }
+    }
+
+    async function selectSong(song) {
+      activeSongTitle = `${song.title} — ${song.artist}`;
+      selectedInfo.textContent = `Dipilih: ${activeSongTitle}`;
+      if (tabSongName) tabSongName.textContent = toJsFilename(song.title);
+      statusMsg.textContent = `Memutar "${song.title}" & mengambil lirik sinkron LRCLIB...`;
+
+      try {
+        audioEl.pause();
+        audioEl.crossOrigin = "anonymous";
+        audioEl.src = song.streamUrl;
+        audioEl.currentTime = 0;
+        audioEl.load();
+        setupAudioRecordingGraph();
+        await audioEl.play();
+      } catch (e) {}
+
+      try {
+        const fetched = await fetchLyricsMultiSource(song.title, song.artist);
+        if (fetched && Array.isArray(fetched.rows) && fetched.rows.length > 0) {
+          lyrics = fetched.rows;
+          statusMsg.textContent = `Siap! ${lyrics.length} baris lirik (${fetched.source}).`;
+        } else {
+          lyrics = buildAutoLyricsFallback(song.title, song.artist);
+          statusMsg.textContent = `Siap! Lirik otomatis aktif (${lyrics.length} baris).`;
+        }
+      } catch (err) {
+        lyrics = buildAutoLyricsFallback(song.title, song.artist);
+        statusMsg.textContent = `Audio aktif, lirik otomatis diterapkan (${lyrics.length} baris).`;
+      }
+
+      fallbackClock = 0;
+      resetLyricProgress();
+      renderCodeLines(true);
+      searchModal.classList.remove("open");
+    }
+
+    function renderCodeLines(force = false) {
+      ensureValidLyrics();
+      if (!codeLinesEl) return;
+
+      const safeIdx = Math.max(0, Math.min(lyrics.length - 1, currentLineIdx));
+      const charCount = Math.max(1, Math.ceil(typedChars));
+      if (!force && safeIdx === lastRenderedLineIdx && charCount === lastRenderedCharCount && codeLinesEl.children.length > 0) {
+        return;
+      }
+      lastRenderedLineIdx = safeIdx;
+      lastRenderedCharCount = charCount;
+
+      const start = Math.max(0, safeIdx - 2);
+      const end = Math.min(lyrics.length, safeIdx + 3);
+      let html = "";
+
+      for (let i = start; i < end; i++) {
+        const ln = lyrics[i];
+        const fullText = String((ln && ln.text) || DEFAULT_LYRICS[i % DEFAULT_LYRICS.length].text || "// lirik");
+        const isPast = i < safeIdx;
+        const isCur = i === safeIdx;
+        const cls = isCur ? "active" : (isPast ? "past" : "future");
+
+        let shown = fullText;
+        if (isCur) {
+          const floorChars = isFullPlaying ? 1 : fullText.length;
+          const lockedChars = isFullPlaying
+            ? Math.max(floorChars, Math.min(fullText.length, Math.max(maxTypedCharsPerLine[i] || 0, charCount)))
+            : fullText.length;
+          shown = fullText.slice(0, Math.max(1, Math.min(fullText.length, lockedChars)));
+        }
+
+        let popupHtml = "";
+        if (isCur && ln && Array.isArray(ln.ac) && ln.ac.length > 0 && shown.length >= 2) {
+          const items = ln.ac.map((w, idx) => `<div class="ac-item ${idx === 0 ? "sel" : ""}">◆ ${esc(w)}</div>`).join("");
+          popupHtml = `<div class="ac-popup">${items}</div>`;
+        }
+
+        const caretHtml = isCur ? `<span class="caret-wrap"><span class="caret"></span>${popupHtml}</span>` : "";
+
+        html += `
+          <div class="code-line ${cls}">
+            <span class="line-num">${String(i + 1).padStart(2, "0")}</span>
+            <span>${highlightCode(shown)}${caretHtml}</span>
+          </div>
+        `;
+      }
+
+      codeLinesEl.innerHTML = html;
+    }
+
+    const stars = Array.from({ length: 48 }, (_, i) => ({
+      x: ((i * 73) % 100) / 100,
+      y: ((i * 131) % 100) / 100,
+      r: 1.4 + (i % 4) * 0.9,
+      sp: 0.04 + (i % 5) * 0.02,
+      ph: i * 0.8
+    }));
+
+    function resizeCanvas() {
+      starsCanvas.width = window.innerWidth;
+      starsCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function drawStars(tSec) {
+      const w = starsCanvas.width;
+      const h = starsCanvas.height;
+      starsCtx.clearRect(0, 0, w, h);
+      const th = THEMES[manualThemeIdx] || THEMES[0];
+      stars.forEach((s, idx) => {
+        const x = ((s.x + Math.sin(tSec * 0.4 + s.ph) * 0.03) % 1 + 1) % 1 * w;
+        const y = ((s.y - tSec * s.sp) % 1 + 1) % 1 * h;
+        const beatPulse = isFullPlaying ? (1 + Math.sin(tSec * 6.5 + s.ph) * 0.45) : 1.15;
+        const alpha = 0.34 + 0.58 * Math.abs(Math.sin(tSec * 1.9 + s.ph));
+        starsCtx.fillStyle = idx % 3 === 0 ? th.a2 : (idx % 3 === 1 ? th.a3 : th.a1);
+        starsCtx.globalAlpha = alpha;
+        starsCtx.beginPath();
+        starsCtx.arc(x, y, s.r * beatPulse, 0, Math.PI * 2);
+        starsCtx.fill();
+
+        if (idx % 8 === 0) {
+          starsCtx.save();
+          starsCtx.globalAlpha = 0.16 + 0.12 * Math.abs(Math.sin(tSec * 1.4 + s.ph));
+          starsCtx.beginPath();
+          starsCtx.arc(x, y, s.r * 5.2 * beatPulse, 0, Math.PI * 2);
+          starsCtx.fill();
+          starsCtx.restore();
+        }
+      });
+      starsCtx.globalAlpha = 1;
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const frameNow = typeof now === "number" ? now : performance.now();
+      const dt = Math.min(0.05, Math.max(0.001, (frameNow - lastFrameMs) / 1000));
+      lastFrameMs = frameNow;
+      const tSec = frameNow * 0.001;
+
+      ensureValidLyrics();
+
+      if (isFullPlaying) {
+        const hasLiveAudio = Boolean(
+          audioEl &&
+          audioEl.src &&
+          !audioEl.paused &&
+          !audioEl.ended &&
+          audioEl.readyState >= 2 &&
+          Number.isFinite(audioEl.currentTime)
+        );
+        if (hasLiveAudio) {
+          fallbackClock = Math.max(fallbackClock, audioEl.currentTime);
+        } else {
+          fallbackClock += dt;
+        }
+      }
+
+      const syncedClock = Math.max(0, fallbackClock - syncOffset);
+
+      // Cari baris vokal yang paling pas dengan waktu audio (dengan toleransi transisi halus)
+      let idx = 0;
+      for (let i = 0; i < lyrics.length; i++) {
+        const lnStart = lyrics[i].start;
+        const nextLnStart = i < lyrics.length - 1 ? lyrics[i + 1].start : Infinity;
+        if (syncedClock >= lnStart - 0.04) {
+          idx = i;
+        }
+        if (syncedClock < nextLnStart - 0.04) {
+          break;
+        }
+      }
+      if (idx > currentLineIdx) {
+        for (let p = currentLineIdx; p < idx; p++) {
+          if (lyrics[p]) {
+            maxTypedCharsPerLine[p] = Math.max(maxTypedCharsPerLine[p] || 0, lyrics[p].text.length);
+          }
+        }
+      }
+      currentLineIdx = idx;
+
+      const cur = lyrics[currentLineIdx];
+      if (cur) {
+        if (!isFullPlaying) {
+          typedChars = cur.text.length;
+        } else {
+          const nextBoundary = currentLineIdx < lyrics.length - 1
+            ? Math.max(cur.start + 0.35, lyrics[currentLineIdx + 1].start)
+            : Math.max(cur.end, cur.start + 2.4);
+          const phraseWindow = Math.max(0.35, Math.min(cur.end, nextBoundary - 0.04) - cur.start);
+          const charCount = Math.max(1, cur.text.length);
+          // Hitung kepadatan vokal (karakter/detik) pada baris ini:
+          // Vokal panjang/cepat dalam window pendek akan mengetik lebih cepat,
+          // sedangkan vokal santai/lambat dalam window panjang akan mengetik lebih lambat.
+          const cps = charCount / phraseWindow;
+          const isFastVocal = cps >= 11;
+          const isSlowVocal = cps <= 6.5;
+          const activeRatio = isFastVocal ? 0.94 : (isSlowVocal ? 0.82 : 0.88);
+          const typeDuration = Math.max(0.25, phraseWindow * activeRatio);
+          const elapsedInLine = Math.max(0, syncedClock - cur.start);
+          const rawRatio = Math.max(0, Math.min(1, elapsedInLine / typeDuration));
+          const curvePower = isFastVocal ? 0.85 : (isSlowVocal ? 1.35 : 1.1);
+          const shapedRatio = Math.pow(rawRatio, curvePower);
+          const nextChars = charCount * shapedRatio;
+          const prevMax = maxTypedCharsPerLine[currentLineIdx] || 0;
+          const monotonicChars = Math.max(1, prevMax, nextChars);
+          maxTypedCharsPerLine[currentLineIdx] = monotonicChars;
+          typedChars = monotonicChars;
+        }
+
+        const ratio = cur.text.length > 0 ? typedChars / cur.text.length : 0;
+        const lineProgress = Math.max(0, Math.min(1, (syncedClock - cur.start) / Math.max(0.4, cur.end - cur.start)));
+        const rowStep = ((currentLineIdx % 5) - 2) * 0.25;
+
+        const targetX = (0.5 - ratio) * 44 - rowStep * 12 + Math.sin(tSec * 1.15) * 12;
+        const targetY = -18 + lineProgress * 36 + rowStep * 16 + Math.cos(tSec * 0.95) * 10;
+
+        camSmoothX += (targetX - camSmoothX) * 0.1;
+        camSmoothY += (targetY - camSmoothY) * 0.1;
+
+        const rotY = -6.5 + (ratio - 0.5) * 10 + Math.sin(tSec * 1.05) * 3.2;
+        const rotX = 4.5 - (lineProgress - 0.5) * 5 + Math.cos(tSec * 0.9) * 2.5;
+        cameraRig.style.transform = `perspective(900px) translate3d(${camSmoothX.toFixed(1)}px, ${camSmoothY.toFixed(1)}px, 0px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+
+        if (hasCustomBg && bgPhotoLayer) {
+          const bgX = -camSmoothX * 0.28 + Math.sin(tSec * 0.65) * 12;
+          const bgY = -camSmoothY * 0.28 + Math.cos(tSec * 0.55) * 10;
+          bgPhotoLayer.style.transform = `translate3d(${bgX.toFixed(1)}px, ${bgY.toFixed(1)}px, 0px) scale(1.06)`;
+        }
+      }
+
+      renderCodeLines(false);
+      drawStars(tSec);
+
+      if (isFullPlaying && audioEl.src && audioEl.ended) {
+        isFullPlaying = false;
+        stopRecording();
+      }
+    }
+
+    function enterStageAndPlay() {
+      ensureValidLyrics();
+      isFullPlaying = true;
+      fallbackClock = 0;
+      resetLyricProgress();
+      document.body.classList.add("fullscreen-active");
+      renderCodeLines(true);
+
+      if (audioEl.src) {
+        try {
+          audioEl.currentTime = 0;
+          setupAudioRecordingGraph();
+          const playPromise = audioEl.play();
+          if (playPromise && typeof playPromise.catch === "function") {
+            playPromise.catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      startRecording();
+    }
+
+    function exitStageToSetup() {
+      isFullPlaying = false;
+      stopRecording();
+      if (audioEl.src) {
+        audioEl.pause();
+      }
+      document.body.classList.remove("fullscreen-active");
+    }
+
+    cardSearch.addEventListener("click", () => {
+      searchModal.classList.add("open");
+      if (resultsList.children.length === 0 && searchInput.value.trim()) {
+        searchSongs(searchInput.value);
+      }
+    });
+    closeSearchModal.addEventListener("click", () => searchModal.classList.remove("open"));
+    searchBtn.addEventListener("click", () => searchSongs(searchInput.value));
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        searchSongs(searchInput.value);
+      }
+    });
+
+    cardEdit.addEventListener("click", () => {
+      editLyricsArea.value = lyrics.map((ln) => ln.text).join("\n");
+      editModal.classList.add("open");
+    });
+    closeEditModal.addEventListener("click", () => editModal.classList.remove("open"));
+    saveEditBtn.addEventListener("click", () => {
+      const lines = editLyricsArea.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (lines.length > 0) {
+        if (lines.length === lyrics.length) {
+          lyrics = lyrics.map((oldLn, idx) => ({
+            ...oldLn,
+            text: lines[idx],
+            ac: buildAcWords(lines[idx])
+          }));
+        } else {
+          let t = 0;
+          lyrics = lines.map((txt) => {
+            const start = t;
+            const end = t + 3.2;
+            t = end;
+            return { start, end, text: txt, ac: buildAcWords(txt) };
+          });
+        }
+        fallbackClock = 0;
+        resetLyricProgress();
+        renderCodeLines(true);
+      }
+      editModal.classList.remove("open");
+    });
+
+    cardTheme.addEventListener("click", () => {
+      renderThemePicker();
+      themeModal.classList.add("open");
+    });
+    closeThemeModal.addEventListener("click", () => themeModal.classList.remove("open"));
+
+    cardBg.addEventListener("click", () => bgModal.classList.add("open"));
+    closeBgModal.addEventListener("click", () => bgModal.classList.remove("open"));
+
+    bgFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (bgObjectUrl) URL.revokeObjectURL(bgObjectUrl);
+      bgObjectUrl = URL.createObjectURL(file);
+      hasCustomBg = true;
+      bgPhotoLayer.style.backgroundImage = `url("${bgObjectUrl}")`;
+      bgPhotoLayer.style.opacity = "1";
+      if (cardBgLabel) cardBgLabel.textContent = file.name.slice(0, 14);
+      const img = new Image();
+      img.src = bgObjectUrl;
+      bgImageEl = img;
+      bgModal.classList.remove("open");
+    });
+
+    bgResetBtn.addEventListener("click", () => {
+      if (bgObjectUrl) {
+        URL.revokeObjectURL(bgObjectUrl);
+        bgObjectUrl = "";
+      }
+      hasCustomBg = false;
+      bgImageEl = null;
+      bgPhotoLayer.style.opacity = "0";
+      bgPhotoLayer.style.backgroundImage = "";
+      if (bgFileInput) bgFileInput.value = "";
+      if (cardBgLabel) cardBgLabel.textContent = "Default";
+      bgModal.classList.remove("open");
+    });
+
+    syncMinus.addEventListener("click", () => {
+      syncOffset = Number((syncOffset - 0.5).toFixed(1));
+      syncVal.textContent = `${syncOffset > 0 ? "+" : ""}${syncOffset.toFixed(1)}s`;
+      resetLyricProgress();
+    });
+    syncPlus.addEventListener("click", () => {
+      syncOffset = Number((syncOffset + 0.5).toFixed(1));
+      syncVal.textContent = `${syncOffset > 0 ? "+" : ""}${syncOffset.toFixed(1)}s`;
+      resetLyricProgress();
+    });
+
+    btnMulai.addEventListener("click", enterStageAndPlay);
+    btnExit.addEventListener("click", exitStageToSetup);
+
+    stageScreen.addEventListener("click", (e) => {
+      if (e.target.closest("#btn-exit")) return;
+      if (isFullPlaying) {
+        isFullPlaying = false;
+        if (audioEl.src) audioEl.pause();
+        stopRecording();
+      }
+    });
+
+    btnHistory.addEventListener("click", () => {
+      renderHistoryList();
+      historyModal.classList.add("open");
+    });
+    btnDownloadVideo.addEventListener("click", () => {
+      simpanRekaman(currentVideoBlob, activeSongTitle);
+    });
+    btnSaveVideo.addEventListener("click", () => {
+      simpanRekaman(currentVideoBlob, activeSongTitle);
+    });
+
+    applyTheme(0);
+    resetLyricProgress();
+    renderCodeLines(true);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
